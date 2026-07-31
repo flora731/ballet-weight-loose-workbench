@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F8D7DA">
+<meta name="description" content="优雅蜕变，从每一天开始 - 芭蕾风减肥记录与打卡工具">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="芭蕾工作台">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<title>芭蕾风减肥工作台</title>
+<style>
+/* ===== Reset & Base ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  transition:background .3s,color .3s;
+  overflow:hidden;
+}
+:root{
+  --ballet-pink:#F8D7DA;--ballet-pink-dark:#F5C6CB;--ballet-pink-deep:#E8A4B8;
+  --cream-white:#FFF8F0;--lavender:#E6D7F0;--lavender-dark:#D4B8E8;
+  --mint-green:#C8E6D9;--mint-green-dark:#A8D5C4;
+  --text-primary:#5A4A5C;--text-secondary:#8B7A8D;--text-light:#FFFFFF;
+  --bg-primary:#FFF8F0;--bg-secondary:#FFFFFF;--bg-card:rgba(255,255,255,.85);
+  --border:#F0E0E8;--shadow-soft:0 4px 20px rgba(232,164,184,.15);
+  --shadow-card:0 8px 32px rgba(90,74,92,.08);--shadow-hover:0 12px 40px rgba(232,164,184,.25);
+  --radius:16px;--radius-sm:10px;--radius-lg:24px;
+  --gold:#FFD700;--silver:#C0C0C0;--bronze:#CD7F32;
+}
+[data-theme="dark"]{
+  --ballet-pink:#C890A8;--ballet-pink-dark:#B880A0;--ballet-pink-deep:#A07090;
+  --cream-white:#3D2F4D;--lavender:#9A7AB8;--lavender-dark:#8A6AA8;
+  --mint-green:#7AB89A;--mint-green-dark:#6AA888;
+  --text-primary:#F0E0F0;--text-secondary:#B8A8C8;--text-light:#FFFFFF;
+  --bg-primary:#2D1F3D;--bg-secondary:#3D2F4D;--bg-card:rgba(61,47,77,.9);
+  --border:#4D3F5D;--shadow-soft:0 4px 20px rgba(0,0,0,.3);
+  --shadow-card:0 8px 32px rgba(0,0,0,.2);--shadow-hover:0 12px 40px rgba(0,0,0,.4);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text-primary);background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;outline:none;transition:border .2s,box-shadow .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ballet-pink-deep);box-shadow:0 0 0 3px rgba(232,164,184,.15)}
+input[type="file"]{padding:8px;background:transparent;border:none}
+input[type="date"]{cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--ballet-pink-dark);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== Layout ===== */
+.app{display:grid;grid-template-columns:96px 1fr;grid-template-rows:72px 1fr;grid-template-areas:"header header" "nav main";height:100vh}
+.app-header{grid-area:header;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--bg-secondary);box-shadow:var(--shadow-soft);z-index:10}
+.app-nav{grid-area:nav;background:var(--bg-secondary);box-shadow:var(--shadow-soft);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:8px;overflow-y:auto;z-index:5}
+.app-main{grid-area:main;overflow-y:auto;padding:28px 36px;scroll-behavior:smooth}
+.app-title{display:flex;align-items:center;gap:14px}
+.app-title h1{font-size:20px;font-weight:600;color:var(--text-primary);letter-spacing:1px}
+.app-title .subtitle{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.header-right{display:flex;align-items:center;gap:20px}
+.header-date{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+.header-avatar{width:40px;height:40px;border-radius:50%;background:var(--ballet-pink);display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--ballet-pink-deep);cursor:pointer}
+.header-avatar img{width:100%;height:100%;object-fit:cover}
+.header-avatar .placeholder{font-size:18px}
+
+/* ===== Nav Icons ===== */
+.nav-item{width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;flex-shrink:0}
+.nav-item img{width:36px;height:36px;object-fit:contain;transition:transform .3s}
+.nav-item .nav-label{font-size:10px;color:var(--text-secondary);white-space:nowrap}
+.nav-item:hover{transform:translateY(-2px)}
+.nav-item:hover img{transform:scale(1.08)}
+.nav-item.active{background:linear-gradient(135deg,var(--ballet-pink),var(--lavender));box-shadow:var(--shadow-soft)}
+.nav-item.active img{transform:scale(1.1)}
+.nav-item.active .nav-label{color:var(--ballet-pink-deep);font-weight:600}
+.nav-item.active::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:24px;background:var(--ballet-pink-deep);border-radius:2px}
+
+/* ===== Module ===== */
+.module{display:none;animation:fadeIn .4s ease}
+.module.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.module-title{font-size:22px;font-weight:600;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.module-title img{width:32px;height:32px}
+.module-desc{font-size:13px;color:var(--text-secondary);margin-bottom:24px}
+
+/* ===== Card ===== */
+.card{background:var(--bg-card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-card);backdrop-filter:blur(10px);border:1px solid var(--border)}
+.card-title{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.grid{display:grid;gap:20px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+
+/* ===== Stat Card ===== */
+.stat-card{background:linear-gradient(135deg,var(--ballet-pink),var(--lavender));border-radius:var(--radius);padding:20px;color:var(--text-primary);box-shadow:var(--shadow-soft);text-align:center}
+.stat-card .stat-label{font-size:12px;opacity:.8;margin-bottom:6px}
+.stat-card .stat-value{font-size:28px;font-weight:700}
+.stat-card .stat-unit{font-size:13px;opacity:.7;margin-left:2px}
+.stat-card.mint{background:linear-gradient(135deg,var(--mint-green),var(--ballet-pink))}
+.stat-card.lavender{background:linear-gradient(135deg,var(--lavender),var(--ballet-pink-dark))}
+
+/* ===== Button ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;transition:all .2s;background:var(--ballet-pink);color:var(--text-primary)}
+.btn:hover{background:var(--ballet-pink-dark);transform:translateY(-1px);box-shadow:var(--shadow-soft)}
+.btn-primary{background:linear-gradient(135deg,var(--ballet-pink-deep),var(--lavender-dark));color:#fff}
+.btn-primary:hover{opacity:.9}
+.btn-outline{background:transparent;border:1.5px solid var(--ballet-pink-deep);color:var(--ballet-pink-deep)}
+.btn-outline:hover{background:var(--ballet-pink)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-danger{background:#FFCDD2;color:#C62828}
+.btn-danger:hover{background:#EF9A9A}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--text-secondary)}
+.btn-icon:hover{background:var(--ballet-pink);color:var(--ballet-pink-deep)}
+
+/* ===== Form ===== */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;color:var(--text-secondary);margin-bottom:6px;font-weight:500}
+.form-row{display:flex;gap:12px}
+.form-row>*{flex:1}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+
+/* ===== List ===== */
+.list-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--bg-secondary);border-radius:var(--radius-sm);margin-bottom:10px;transition:all .2s;border:1px solid var(--border)}
+.list-item:hover{box-shadow:var(--shadow-soft);transform:translateX(2px)}
+.list-item .item-main{flex:1;min-width:0}
+.list-item .item-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.list-item .item-sub{font-size:12px;color:var(--text-secondary)}
+.list-item .item-meta{font-size:12px;color:var(--text-secondary);text-align:right;white-space:nowrap}
+.list-item .item-delete{opacity:0;transition:opacity .2s}
+.list-item:hover .item-delete{opacity:1}
+.empty{text-align:center;padding:40px 20px;color:var(--text-secondary);font-size:14px}
+.empty-icon{font-size:40px;margin-bottom:10px;opacity:.5}
+
+/* ===== Tag ===== */
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.tag-pink{background:var(--ballet-pink);color:var(--ballet-pink-deep)}
+.tag-mint{background:var(--mint-green);color:#2E7D5B}
+.tag-lavender{background:var(--lavender);color:#6A4C8C}
+.tag-easy{background:var(--mint-green);color:#2E7D5B}
+.tag-medium{background:#FFE0B2;color:#E65100}
+.tag-hard{background:#FFCDD2;color:#C62828}
+.tag-gold{background:linear-gradient(135deg,#FFD700,#FFA500);color:#fff}
+.tag-silver{background:linear-gradient(135deg,#C0C0C0,#A0A0A0);color:#fff}
+.tag-bronze{background:linear-gradient(135deg,#CD7F32,#8B4513);color:#fff}
+
+/* ===== Calendar ===== */
+.calendar{width:100%}
+.calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-header h3{font-size:16px;color:var(--text-primary)}
+.calendar-nav{display:flex;gap:8px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calendar-weekday{text-align:center;font-size:12px;color:var(--text-secondary);padding:8px 0;font-weight:500}
+.calendar-day{aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:all .2s;background:var(--bg-secondary);border:1px solid var(--border);position:relative}
+.calendar-day:hover{background:var(--ballet-pink);transform:scale(1.05)}
+.calendar-day.other-month{opacity:.3}
+.calendar-day.today{border:2px solid var(--ballet-pink-deep);font-weight:700}
+.calendar-day.checked{background:linear-gradient(135deg,var(--ballet-pink),var(--lavender))}
+.calendar-day .day-num{font-size:14px}
+.calendar-day .day-dot{width:5px;height:5px;border-radius:50%;background:var(--ballet-pink-deep)}
+.calendar-day.checked .day-dot{background:#fff}
+
+/* ===== Badge Styles ===== */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px}
+.badge-card{background:var(--bg-card);border-radius:var(--radius);padding:24px 20px;box-shadow:var(--shadow-card);text-align:center;border:2px solid var(--border);transition:all .3s;position:relative;overflow:hidden}
+.badge-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-hover);border-color:var(--ballet-pink)}
+.badge-card.locked{opacity:.75}
+.badge-card.locked .badge-icon{filter:grayscale(0.7) opacity(0.5)}
+
+.badge-icon{width:auto;height:auto;margin:0 auto 14px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;box-shadow:0 4px 15px rgba(0,0,0,.12);overflow:hidden;padding:8px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.badge-icon:hover{transform:scale(1.08);box-shadow:0 6px 25px rgba(0,0,0,.2)}
+.badge-icon img{width:100%;height:100%;object-fit:cover}
+.badge-icon.gold{background:linear-gradient(135deg,#FFD700,#FFA500,#FFD700);box-shadow:0 6px 25px rgba(255,215,0,.4)}
+.badge-icon.silver{background:linear-gradient(135deg,#E8E8E8,#C0C0C0,#E8E8E8);box-shadow:0 6px 25px rgba(192,192,192,.4)}
+.badge-icon.bronze{background:linear-gradient(135deg,#CD7F32,#8B4513,#CD7F32);box-shadow:0 6px 25px rgba(205,127,50,.4)}
+.badge-icon.platinum{background:linear-gradient(135deg,#E5E4E2,#B4B4B4,#E5E4E2);box-shadow:0 6px 25px rgba(180,180,180,.4)}
+.badge-icon.pink{background:linear-gradient(135deg,var(--ballet-pink),var(--ballet-pink-deep));box-shadow:0 6px 25px rgba(232,164,184,.4)}
+.badge-icon.mint{background:linear-gradient(135deg,var(--mint-green),var(--mint-green-dark));box-shadow:0 6px 25px rgba(200,230,217,.4)}
+.badge-icon.lavender{background:linear-gradient(135deg,var(--lavender),var(--lavender-dark));box-shadow:0 6px 25px rgba(230,215,240,.4)}
+
+.badge-sparkle{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;animation:sparkle 2s ease-in-out infinite}
+.badge-sparkle:nth-child(1){top:10%;left:15%;animation-delay:0s}
+.badge-sparkle:nth-child(2){top:5%;right:20%;animation-delay:0.4s}
+.badge-sparkle:nth-child(3){bottom:20%;left:10%;animation-delay:0.8s}
+.badge-sparkle:nth-child(4){bottom:10%;right:15%;animation-delay:1.2s}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1)}}
+
+.badge-ribbon{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:30px;height:40px;background:linear-gradient(135deg,var(--ballet-pink-deep),var(--lavender-dark));clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);opacity:.8}
+
+.badge-label{font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:4px}
+.badge-desc{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.badge-note{font-size:11px;color:var(--ballet-pink-deep);background:rgba(248,215,218,.3);padding:4px 8px;border-radius:8px;margin-top:8px;min-height:24px}
+.badge-tier{position:absolute;top:8px;right:8px;font-size:10px;padding:2px 6px;border-radius:8px;color:#fff}
+.badge-tier.gold{background:var(--gold)}
+.badge-tier.silver{background:var(--silver)}
+.badge-tier.bronze{background:var(--bronze)}
+.badge-tier.platinum{background:linear-gradient(135deg,#B4B4B4,#888)}
+
+.badge-actions{margin-top:10px;display:flex;gap:6px;justify-content:center}
+.badge-actions .btn-sm{padding:4px 10px;font-size:11px}
+
+/* ===== Filter ===== */
+.filter-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.filter-tab{padding:6px 16px;border-radius:20px;font-size:13px;background:var(--bg-secondary);color:var(--text-secondary);border:1px solid var(--border);transition:all .2s}
+.filter-tab.active{background:var(--ballet-pink-deep);color:#fff;border-color:var(--ballet-pink-deep)}
+.filter-tab:hover:not(.active){background:var(--ballet-pink)}
+
+/* ===== Progress ===== */
+.progress-bar{width:100%;height:14px;background:var(--border);border-radius:7px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--ballet-pink),var(--ballet-pink-deep));border-radius:7px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ===== Checkbox ===== */
+.milestone-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg-secondary);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border)}
+.milestone-checkbox{width:22px;height:22px;border-radius:50%;border:2px solid var(--ballet-pink-deep);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.milestone-checkbox.checked{background:var(--ballet-pink-deep);color:#fff}
+.milestone-checkbox.checked::after{content:"✓";font-size:14px;font-weight:700}
+.milestone-text{flex:1;font-size:14px;color:var(--text-primary)}
+.milestone-item.completed .milestone-text{text-decoration:line-through;color:var(--text-secondary);opacity:.7}
+
+/* ===== Meal Group ===== */
+.meal-group{margin-bottom:18px}
+.meal-group-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px;font-weight:600;color:var(--text-primary)}
+.meal-group-header .meal-icon{font-size:18px}
+.diet-item{display:flex;gap:12px;padding:12px;background:var(--bg-secondary);border-radius:var(--radius-sm);margin-bottom:8px;border:1px solid var(--border)}
+.diet-item img{width:60px;height:60px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--ballet-pink)}
+.diet-item .diet-info{flex:1}
+.diet-item .diet-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.diet-item .diet-cal{font-size:12px;color:var(--text-secondary)}
+
+/* ===== Chart ===== */
+.chart-container{position:relative;width:100%}
+.chart-container canvas{width:100%!important;display:block}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.metric-card{background:var(--bg-secondary);border-radius:var(--radius-sm);padding:16px;text-align:center;border:1px solid var(--border)}
+.metric-card .m-value{font-size:22px;font-weight:700;color:var(--ballet-pink-deep)}
+.metric-card .m-label{font-size:12px;color:var(--text-secondary);margin-top:4px}
+
+/* ===== Toast ===== */
+.toast{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--ballet-pink-deep);color:#fff;padding:10px 24px;border-radius:24px;font-size:14px;box-shadow:var(--shadow-hover);z-index:1000;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== Modal ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(90,74,92,.4);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;animation:fadeIn .2s}
+.modal-mask.show{display:flex}
+.modal{background:var(--bg-secondary);border-radius:var(--radius-lg);padding:28px;max-width:420px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-hover)}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:16px;color:var(--text-primary)}
+
+/* ===== Responsive ===== */
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;grid-template-rows:60px 1fr 72px;grid-template-areas:"header" "main" "nav"}
+  .app-nav{flex-direction:row;justify-content:space-around;padding:8px 4px;overflow-x:auto}
+  .nav-item{width:52px;height:52px}
+  .nav-item img{width:30px;height:30px}
+  .nav-item .nav-label{font-size:9px}
+  .nav-item.active::before{display:none}
+  .app-main{padding:16px}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:repeat(2,1fr)}
+  .app-title h1{font-size:16px}
+  .app-title .subtitle{display:none}
+  .header-date{display:none}
+  .badge-grid{grid-template-columns:repeat(2,1fr)}
+  .form-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="app-title">
+      <span style="font-size:28px">🩰</span>
+      <div>
+        <h1>芭蕾风减肥工作台</h1>
+        <div class="subtitle">优雅蜕变，从每一天开始</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-date" id="headerDate">📅</div>
+      <div class="header-avatar" id="headerAvatar" onclick="App.switchModule('profile')">
+        <span class="placeholder">🩰</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="app-nav" id="appNav"></nav>
+
+  <!-- Main -->
+  <main class="app-main">
+    <!-- 体重记录 -->
+    <section id="module-weight" class="module">
+      <div class="module-title">⚖️ 体重记录</div>
+      <div class="module-desc">记录早晚体重变化，追踪瘦身进程</div>
+      <div class="grid grid-3" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">当前晨起体重</div><div class="stat-value"><span id="curWeight">--</span><span class="stat-unit">kg</span></div></div>
+        <div class="stat-card mint"><div class="stat-label">目标体重</div><div class="stat-value"><span id="targetWeightW">--</span><span class="stat-unit">kg</span></div></div>
+        <div class="stat-card lavender"><div class="stat-label">距离目标</div><div class="stat-value"><span id="weightGap">--</span><span class="stat-unit">kg</span></div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">添加体重记录</div>
+          <div class="form-group"><label class="form-label">日期</label><input type="date" id="weightDate"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">晨起体重(kg)</label><input type="number" id="morningWeight" step="0.1" placeholder="58.5"></div>
+            <div class="form-group"><label class="form-label">睡前体重(kg)</label><input type="number" id="eveningWeight" step="0.1" placeholder="59.2"></div>
+          </div>
+          <!-- 维度记录 -->
+          <div class="form-row" style="margin-top:12px">
+            <div class="form-group"><label class="form-label">腰围(cm)</label><input type="number" id="waistSize" step="0.1" placeholder="可选"></div>
+            <div class="form-group"><label class="form-label">臀围(cm)</label><input type="number" id="hipSize" step="0.1" placeholder="可选"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">大腿围(cm)</label><input type="number" id="thighSize" step="0.1" placeholder="可选"></div>
+            <div class="form-group"><label class="form-label">手臂围(cm)</label><input type="number" id="armSize" step="0.1" placeholder="可选"></div>
+          </div>
+          <div class="form-group"><label class="form-label">备注</label><input type="text" id="weightNote" placeholder="今天的状态..."></div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="Weight.add()">保存记录</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">体重趋势</div>
+          <div class="chart-container"><canvas id="weightChart" height="200"></canvas></div>
+          <div id="weightEmpty" class="empty" style="display:none"><div class="empty-icon">📊</div>暂无数据，快添加第一条记录吧</div>
+        </div>
+      </div>
+      <!-- 维度曲线 -->
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">📏 维度趋势</div>
+        <div class="chart-container"><canvas id="sizeChart" height="200"></canvas></div>
+        <div id="sizeEmpty" class="empty" style="display:none"><div class="empty-icon">📐</div>暂无维度数据，记录腰围/臀围等即可显示</div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">历史记录 <button class="btn btn-sm btn-outline" onclick="Weight.clearAll()" style="margin-left:auto">清空</button></div>
+        <div id="weightList"></div>
+      </div>
+    </section>
+
+    <!-- 饮食记录 -->
+    <section id="module-diet" class="module">
+      <div class="module-title">🍽️ 饮食记录</div>
+      <div class="module-desc">记录每餐饮食与补剂，上传美食照片，计算每日热量</div>
+      <div class="grid grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-title">选择日期</div>
+          <input type="date" id="dietDate" onchange="Diet.render()">
+          <div style="margin-top:16px;text-align:center;padding:16px;background:linear-gradient(135deg,var(--ballet-pink),var(--lavender));border-radius:var(--radius-sm)">
+            <div style="font-size:12px;opacity:.8">今日摄入热量</div>
+            <div style="font-size:28px;font-weight:700;margin-top:4px"><span id="todayCalories">0</span> kcal</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">添加饮食</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">餐别</label><select id="dietMeal"><option value="breakfast">早餐</option><option value="lunch">午餐</option><option value="dinner">晚餐</option><option value="snack">加餐</option><option value="supplement">补剂</option></select></div>
+            <div class="form-group"><label class="form-label">热量(kcal)</label><input type="number" id="dietCalories" placeholder="可选"></div>
+          </div>
+          <div class="form-group"><label class="form-label">食物名称</label><input type="text" id="dietName" placeholder="如：燕麦牛奶"></div>
+          <div class="form-group"><label class="form-label">食物照片</label><input type="file" id="dietImage" accept="image/*" onchange="Diet.previewImg(this)"></div>
+          <img id="dietImgPreview" style="display:none;width:80px;height:80px;border-radius:8px;object-fit:cover;margin-bottom:10px">
+          <div class="form-actions"><button class="btn btn-primary" onclick="Diet.add()">添加</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">今日饮食明细</div>
+        <div id="dietList"></div>
+      </div>
+    </section>
+
+    <!-- 运动记录 -->
+    <section id="module-exercise" class="module">
+      <div class="module-title">🏃 运动记录</div>
+      <div class="module-desc">手动添加运动种类，记录时长与消耗热量</div>
+      <div class="grid grid-2" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">本周运动时长</div><div class="stat-value"><span id="weekDuration">0</span><span class="stat-unit">分钟</span></div></div>
+        <div class="stat-card mint"><div class="stat-label">本周消耗热量</div><div class="stat-value"><span id="weekCalories">0</span><span class="stat-unit">kcal</span></div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">添加运动记录</div>
+          <div class="form-group"><label class="form-label">日期</label><input type="date" id="exerciseDate"></div>
+          <div class="form-group"><label class="form-label">运动种类</label>
+            <div class="form-row">
+              <select id="exerciseTemplate" onchange="Exercise.onTemplateChange()"><option value="">选择模板</option></select>
+              <input type="text" id="exerciseName" placeholder="或自定义名称">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">时长(分钟)</label><input type="number" id="exerciseDuration" placeholder="30" oninput="Exercise.calcCalories()"></div>
+            <div class="form-group"><label class="form-label">消耗热量(kcal)</label><input type="number" id="exerciseCalories" placeholder="自动计算"></div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="Exercise.saveTemplate()">存为模板</button>
+            <button class="btn btn-primary" onclick="Exercise.add()">保存记录</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">运动模板管理
+            <button class="btn btn-sm btn-primary" style="float:right" onclick="Exercise.showAddTemplateForm()">+ 添加种类</button>
+          </div>
+          <div id="templateList"></div>
+        </div>
+      </div>
+      <!-- 添加运动种类弹窗 -->
+      <div id="addTemplateModal" class="modal" style="display:none">
+        <div class="modal-content">
+          <div class="modal-header"><h3>添加运动种类</h3><button class="modal-close" onclick="Exercise.hideAddTemplateForm()">×</button></div>
+          <div class="modal-body">
+            <div class="form-group"><label class="form-label">运动名称</label><input type="text" id="newTemplateName" placeholder="如：普拉提"></div>
+            <div class="form-group"><label class="form-label">每小时消耗热量(kcal)</label><input type="number" id="newTemplateCal" placeholder="如：400"></div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-outline" onclick="Exercise.hideAddTemplateForm()">取消</button><button class="btn btn-primary" onclick="Exercise.addTemplateDirectly()">确认添加</button></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <div class="card-title">运动历史 <button class="btn btn-sm btn-outline" onclick="Exercise.clearAll()" style="margin-left:auto">清空</button></div>
+        <div id="exerciseList"></div>
+      </div>
+    </section>
+
+    <!-- 打卡日历 -->
+    <section id="module-calendar" class="module">
+      <div class="module-title">📅 打卡日历</div>
+      <div class="module-desc">坚持打卡，养成优雅习惯</div>
+      <div class="grid grid-3" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-label">连续打卡</div><div class="stat-value"><span id="streakDays">0</span><span class="stat-unit">天</span></div></div>
+        <div class="stat-card mint"><div class="stat-label">本月打卡率</div><div class="stat-value"><span id="monthRate">0</span><span class="stat-unit">%</span></div></div>
+        <div class="stat-card lavender"><div class="stat-label">累计打卡</div><div class="stat-value"><span id="totalCheckins">0</span><span class="stat-unit">天</span></div></div>
+      </div>
+      <div class="card">
+        <div class="calendar">
+          <div class="calendar-header">
+            <h3 id="calMonthTitle">2026年7月</h3>
+            <div class="calendar-nav">
+              <button class="btn-icon" onclick="Calendar.changeMonth(-1)">‹</button>
+              <button class="btn btn-sm btn-outline" onclick="Calendar.today()">今天</button>
+              <button class="btn-icon" onclick="Calendar.changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarWeekdays"></div>
+          <div class="calendar-grid" id="calendarDays" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <div class="card-title" id="calDetailTitle">点击日期查看详情</div>
+        <div id="calDetail"></div>
+      </div>
+    </section>
+
+    <!-- 成就贴纸 -->
+    <section id="module-badge" class="module">
+      <div class="module-title">🏆 成就贴纸</div>
+      <div class="module-desc">记录你的每一次进步，集齐专属奖章</div>
+      
+      <!-- 统计卡片 -->
+      <div class="grid grid-4" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-label">已获成就</div><div class="stat-value"><span id="badgeEarned">0</span><span class="stat-unit">枚</span></div></div>
+        <div class="stat-card mint"><div class="stat-label">减肥成就</div><div class="stat-value"><span id="badgeWeight">0</span></div></div>
+        <div class="stat-card lavender"><div class="stat-label">运动成就</div><div class="stat-value"><span id="badgeExercise">0</span></div></div>
+        <div class="stat-card"><div class="stat-label">连续打卡</div><div class="stat-value"><span id="badgeStreak">0</span><span class="stat-unit">天</span></div></div>
+      </div>
+
+      <!-- 筛选标签 -->
+      <div class="filter-tabs" id="badgeFilters">
+        <button class="filter-tab active" onclick="Badge.setFilter('all',this)">全部</button>
+        <button class="filter-tab" onclick="Badge.setFilter('weight',this)">减肥成就</button>
+        <button class="filter-tab" onclick="Badge.setFilter('exercise',this)">运动成就</button>
+        <button class="filter-tab" onclick="Badge.setFilter('checkin',this)">打卡成就</button>
+        <button class="filter-tab" onclick="Badge.setFilter('milestone',this)">里程碑</button>
+      </div>
+
+      <!-- 奖章网格 -->
+      <div id="badgeGrid"></div>
+    </section>
+
+    <!-- 数据统计 -->
+    <section id="module-data" class="module">
+      <div class="module-title">📊 数据统计</div>
+      <div class="module-desc">全方位数据看板，洞察你的蜕变轨迹</div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="Data.setRange(7,this)">近7天</button>
+        <button class="filter-tab" onclick="Data.setRange(30,this)">近30天</button>
+        <button class="filter-tab" onclick="Data.setRange(0,this)">全部</button>
+      </div>
+      <div class="metric-row">
+        <div class="metric-card"><div class="m-value" id="metricBMI">--</div><div class="m-label">当前BMI</div></div>
+        <div class="metric-card"><div class="m-value" id="metricWeekLoss">--</div><div class="m-label">本周减重(kg)</div></div>
+        <div class="metric-card"><div class="m-value" id="metricTotalEx">--</div><div class="m-label">累计运动(分钟)</div></div>
+        <div class="metric-card"><div class="m-value" id="metricTotalCheck">--</div><div class="m-label">累计打卡(天)</div></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="card"><div class="card-title">体重曲线</div><div class="chart-container"><canvas id="dataWeightChart" height="180"></canvas></div></div>
+        <div class="card"><div class="card-title">维度曲线</div><div class="chart-container"><canvas id="dataSizeChart" height="180"></canvas></div></div>
+        <div class="card"><div class="card-title">运动时长分布</div><div class="chart-container"><canvas id="dataExercisePie" height="180"></canvas></div></div>
+        <div class="card"><div class="card-title">每日饮食热量</div><div class="chart-container"><canvas id="dataDietBar" height="180"></canvas></div></div>
+        <div class="card"><div class="card-title">近30天打卡热力</div><div id="heatmap" style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px"></div></div>
+      </div>
+    </section>
+
+    <!-- 目标管理 -->
+    <section id="module-goal" class="module">
+      <div class="module-title">🎯 目标管理</div>
+      <div class="module-desc">设定目标，分解里程碑，见证每一步成长</div>
+      <!-- 短期目标 -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">短期目标</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">目标体重(kg)</label><input type="number" id="goalShortWeight" step="0.1" placeholder="55"></div>
+          <div class="form-group"><label class="form-label">目标日期</label><input type="date" id="goalShortDate"></div>
+        </div>
+        <div class="form-group"><label class="form-label">目标描述</label><input type="text" id="goalShortLabel" placeholder="如：月底前减到55kg"></div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="Goal.saveShort()">保存短期目标</button></div>
+        <div style="margin-top:20px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:6px">
+            <span>起始 <strong id="goalShortStart">--</strong> kg</span>
+            <span>当前 <strong id="goalShortCurrent">--</strong> kg</span>
+            <span>目标 <strong id="goalShortTarget">--</strong> kg</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="goalShortProgress" style="width:0%;background:var(--ballet-pink)"></div></div>
+          <div style="text-align:center;font-size:13px;color:var(--ballet-pink-deep);margin-top:8px;font-weight:600" id="goalShortPercent">完成度 0%</div>
+        </div>
+      </div>
+      
+      <!-- 长期目标 -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">长期目标</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">最终目标体重(kg)</label><input type="number" id="goalLongWeight" step="0.1" placeholder="50"></div>
+          <div class="form-group"><label class="form-label">预计完成日期</label><input type="date" id="goalLongDate"></div>
+        </div>
+        <div class="form-group"><label class="form-label">目标描述</label><input type="text" id="goalLongLabel" placeholder="如：达到理想体重50kg"></div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="Goal.saveLong()">保存长期目标</button></div>
+        <div style="margin-top:20px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary);margin-bottom:6px">
+            <span>起始 <strong id="goalLongStart">--</strong> kg</span>
+            <span>当前 <strong id="goalLongCurrent">--</strong> kg</span>
+            <span>目标 <strong id="goalLongTarget">--</strong> kg</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="goalLongProgress" style="width:0%;background:linear-gradient(90deg,var(--ballet-pink-deep),var(--ballet-purple))"></div></div>
+          <div style="text-align:center;font-size:13px;color:var(--ballet-purple);margin-top:8px;font-weight:600" id="goalLongPercent">完成度 0%</div>
+        </div>
+      </div>
+      
+      <!-- 总览卡片 -->
+      <div class="card" style="margin-bottom:20px;background:linear-gradient(135deg,var(--ballet-pink-light),var(--ballet-purple-light))">
+        <div class="card-title">目标总览</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+          <div style="text-align:center">
+            <div style="font-size:24px;font-weight:700;color:var(--ballet-pink-deep)" id="totalLost">--</div>
+            <div style="font-size:12px;color:var(--text-secondary)">已减重(kg)</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:24px;font-weight:700;color:var(--ballet-purple)" id="totalMinutes">--</div>
+            <div style="font-size:12px;color:var(--text-secondary)">累计运动(分钟)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">里程碑 <button class="btn btn-sm btn-outline" onclick="Goal.addMilestone()" style="margin-left:auto">+ 添加</button></div>
+        <div id="milestoneList"></div>
+      </div>
+    </section>
+
+    <!-- 个人中心 -->
+    <section id="module-profile" class="module">
+      <div class="module-title">👤 个人中心</div>
+      <div class="module-desc">管理个人信息与偏好设置</div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title">个人资料</div>
+          <div style="text-align:center;margin-bottom:20px">
+            <div style="position:relative;display:inline-block">
+              <div class="header-avatar" style="width:90px;height:90px;cursor:pointer" onclick="document.getElementById('avatarInput').click()">
+                <span class="placeholder" style="font-size:36px">🩰</span>
+              </div>
+              <div id="avatarPreview" style="display:none;width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid var(--ballet-pink-deep)"></div>
+            </div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="Profile.changeAvatar(this)">
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:8px">点击头像更换</div>
+          </div>
+          <div class="form-group"><label class="form-label">昵称</label><input type="text" id="profileNickname" placeholder="小仙女"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">身高(cm)</label><input type="number" id="profileHeight" placeholder="165"></div>
+            <div class="form-group"><label class="form-label">起始体重(kg)</label><input type="number" id="profileStartWeight" step="0.1" placeholder="60"></div>
+          </div>
+          <div class="form-actions"><button class="btn btn-primary" onclick="Profile.save()">保存资料</button></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-title">主题设置</div>
+            <div style="display:flex;gap:12px">
+              <button class="btn btn-outline" onclick="Profile.setTheme('light')" id="themeLightBtn">🌞 浅色模式</button>
+              <button class="btn btn-outline" onclick="Profile.setTheme('dark')" id="themeDarkBtn">🌙 深色模式</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">数据管理</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-primary" onclick="Profile.exportData()">📥 导出全部数据(JSON)</button>
+              <button class="btn btn-outline" onclick="Profile.importData()">📤 导入数据</button>
+              <input type="file" id="importInput" accept=".json" style="display:none" onchange="Profile.doImport(this)">
+              <button class="btn btn-danger" onclick="Profile.clearAll()">🗑️ 清空所有数据</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalContent"></div></div>
+
+<script>
+/* ===== Storage ===== */
+const Storage={
+  get(k,d){try{return JSON.parse(localStorage.getItem('ballet_'+k))??d}catch{return d}},
+  set(k,v){localStorage.setItem('ballet_'+k,JSON.stringify(v))},
+  remove(k){localStorage.removeItem('ballet_'+k)},
+  getAll(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ballet_'))d[k]=JSON.parse(localStorage.getItem(k))}return d},
+  clear(){const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('ballet_'))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}
+};
+
+/* ===== Date Utils ===== */
+const DateUtils={
+  today(){return new Date().toISOString().slice(0,10)},
+  format(d){const x=new Date(d);return x.getMonth()+1+'月'+x.getDate()+'日'},
+  formatFull(d){const x=new Date(d);return x.getFullYear()+'年'+(x.getMonth()+1)+'月'+x.getDate()+'日'},
+  weekStart(){const d=new Date();const day=d.getDay()||7;d.setDate(d.getDate()-day+1);return d.toISOString().slice(0,10)},
+  addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)},
+  daysBetween(a,b){return Math.round((new Date(b)-new Date(a))/86400000)},
+  uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+};
+
+/* ===== Image Utils ===== */
+const ImageUtils={
+  compress(file,cb,maxW=800,quality=0.7){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        let w=img.width,h=img.height;
+        if(w>maxW){h=h*maxW/w;w=maxW}
+        canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        cb(canvas.toDataURL('image/jpeg',quality));
+      };img.src=e.target.result;
+    };reader.readAsDataURL(file);
+  }
+};
+
+/* ===== Chart Utils ===== */
+const ChartUtils={
+  line(canvas,datasets,labels,opts={}){
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth,H=canvas.offsetHeight;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+    const pad={l:40,r:20,t:20,b:30};
+    const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+    if(!labels||labels.length===0){ctx.fillStyle='#8B7A8D';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('暂无数据',W/2,H/2);return}
+    const allVals=datasets.flatMap(d=>d.data).filter(v=>v!=null);
+    if(allVals.length===0){ctx.fillStyle='#8B7A8D';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('暂无数据',W/2,H/2);return}
+    const minV=Math.min(...allVals)-(opts.pad||1),maxV=Math.max(...allVals)+(opts.pad||1);
+    const range=maxV-minV||1;
+    ctx.strokeStyle='rgba(232,164,184,.15)';ctx.lineWidth=1;ctx.font='10px sans-serif';ctx.fillStyle='#8B7A8D';
+    for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();const val=maxV-range*i/4;ctx.textAlign='right';ctx.fillText(val.toFixed(1),pad.l-6,y+3)}
+    const step=cw/(labels.length-1||1);
+    ctx.textAlign='center';
+    labels.forEach((l,i)=>{if(i%Math.ceil(labels.length/6)===0||i===labels.length-1)ctx.fillText(l,pad.l+step*i,H-pad.b+14)});
+    datasets.forEach(ds=>{
+      ctx.strokeStyle=ds.color;ctx.lineWidth=2;ctx.beginPath();
+      ds.data.forEach((v,i)=>{const x=pad.l+step*i,y=pad.t+ch*(1-(v-minV)/range);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+      ctx.stroke();
+      ds.data.forEach((v,i)=>{const x=pad.l+step*i,y=pad.t+ch*(1-(v-minV)/range);ctx.fillStyle=ds.color;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill()});
+    });
+  },
+  pie(canvas,data,labels){
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth,H=canvas.offsetHeight;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+    const total=data.reduce((s,v)=>s+v,0);
+    if(total===0){ctx.fillStyle='#8B7A8D';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('暂无数据',W/2,H/2);return}
+    const cx=W/2,cy=H/2,r=Math.min(W,H)/2-30;
+    const colors=['#E8A4B8','#C8E6D9','#E6D7F0','#F5C6CB','#A8D5C4','#D4B8E8'];
+    let angle=-Math.PI/2;
+    data.forEach((v,i)=>{
+      const a=v/total*Math.PI*2;
+      ctx.fillStyle=colors[i%colors.length];ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+a);ctx.closePath();ctx.fill();
+      angle+=a;
+    });
+    ctx.fillStyle='#FFF8F0';ctx.beginPath();ctx.arc(cx,cy,r*0.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#5A4A5C';ctx.font='12px sans-serif';ctx.textAlign='center';
+    ctx.fillText('总计',cx,cy-4);ctx.font='bold 14px sans-serif';ctx.fillText(total+'min',cx,cy+14);
+    ctx.font='11px sans-serif';ctx.textAlign='left';
+    labels.forEach((l,i)=>{
+      const ly=20+i*18;ctx.fillStyle=colors[i%colors.length];ctx.fillRect(W-90,ly,12,12);
+      ctx.fillStyle='#5A4A5C';ctx.fillText(l,W-74,ly+10);
+    });
+  },
+  bar(canvas,data,labels){
+    const ctx=canvas.getContext('2d');
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth,H=canvas.offsetHeight;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+    const pad={l:40,r:20,t:20,b:30};
+    const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+    if(!data||data.length===0){ctx.fillStyle='#8B7A8D';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('暂无数据',W/2,H/2);return}
+    const maxV=Math.max(...data)*1.1||1;
+    ctx.strokeStyle='rgba(232,164,184,.15)';ctx.font='10px sans-serif';ctx.fillStyle='#8B7A8D';
+    for(let i=0;i<=4;i++){const y=pad.t+ch*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(Math.round(maxV*(1-i/4)),pad.l-6,y+3)}
+    const bw=cw/data.length*0.6,bs=cw/data.length;
+    const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);
+    grad.addColorStop(0,'#E8A4B8');grad.addColorStop(1,'#F8D7DA');
+    data.forEach((v,i)=>{
+      const h=ch*v/maxV,x=pad.l+bs*i+(bs-bw)/2,y=pad.t+ch-h;
+      ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(x,y,bw,h,4);ctx.fill();
+      ctx.fillStyle='#8B7A8D';ctx.textAlign='center';ctx.font='9px sans-serif';
+      if(labels[i].length>5)ctx.fillText(labels[i].slice(5),x+bw/2,H-pad.b+14);else ctx.fillText(labels[i],x+bw/2,H-pad.b+14);
+    });
+  }
+};
+
+/* ===== Badge Definitions ===== */
+const BadgeDefs={
+  weight:[
+    {id:'w05',label:'-0.5kg',desc:'轻盈起步',icon:'🎀',tier:'platinum',img:'badges/badge_w1.jpg'},
+    {id:'w10',label:'-1kg',desc:'初见成效',icon:'🩰',tier:'gold',img:'badges/badge_w1.jpg'},
+    {id:'w15',label:'-1.5kg',desc:'稳步前进',icon:'✨',tier:'gold',img:'badges/badge_w3.jpg'},
+    {id:'w20',label:'-2kg',desc:'突破自我',icon:'💫',tier:'gold',img:'badges/badge_w4.jpg'},
+    {id:'w25',label:'-2.5kg',desc:'焕然一新',icon:'🌸',tier:'silver',img:'badges/badge_w5.jpg'},
+    {id:'w30',label:'-3kg',desc:'蝶变绽放',icon:'🎭',tier:'silver',img:'badges/badge_w5.jpg'},
+    {id:'w35',label:'-3.5kg',desc:'完美蜕变',icon:'👑',tier:'bronze',img:'badges/badge_w5.jpg'},
+    {id:'w40',label:'-4kg',desc:'极致优雅',icon:'💎',tier:'bronze',img:'badges/badge_w5.jpg'},
+    {id:'w45',label:'-4.5kg',desc:'蜕变女王',icon:'🌟',tier:'bronze',img:'badges/badge_w5.jpg'},
+    {id:'w50',label:'-5kg',desc:'完美蜕变',icon:'🏅',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w55',label:'-5.5kg',desc:'精益求精',icon:'⭐',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w60',label:'-6kg',desc:'持续进步',icon:'💪',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w65',label:'-6.5kg',desc:'所向披靡',icon:'🌟',tier:'silver',img:'badges/badge_w5.jpg'},
+    {id:'w70',label:'-7kg',desc:'蜕变女神',icon:'👑',tier:'silver',img:'badges/badge_w5.jpg'},
+    {id:'w75',label:'-7.5kg',desc:'魅力无限',icon:'💖',tier:'silver',img:'badges/badge_w5.jpg'},
+    {id:'w80',label:'-8kg',desc:'蜕变女王',icon:'👸',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w85',label:'-8.5kg',desc:'完美身材',icon:'✨',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w90',label:'-9kg',desc:'魅力四射',icon:'🌸',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w95',label:'-9.5kg',desc:'优雅蜕变',icon:'💎',tier:'gold',img:'badges/badge_w5.jpg'},
+    {id:'w100',label:'-10kg',desc:'传奇蜕变',icon:'🏆',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w105',label:'-10.5kg',desc:'极致优雅',icon:'🌟',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w110',label:'-11kg',desc:'完美女神',icon:'👸',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w115',label:'-11.5kg',desc:'蜕变巅峰',icon:'💎',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w120',label:'-12kg',desc:'完美蜕变',icon:'🏅',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w125',label:'-12.5kg',desc:'蜕变传奇',icon:'👑',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w130',label:'-13kg',desc:'魅力传奇',icon:'⭐',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w135',label:'-13.5kg',desc:'极致完美',icon:'💖',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w140',label:'-14kg',desc:'完美无瑕',icon:'🌟',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w145',label:'-14.5kg',desc:'蜕变神话',icon:'✨',tier:'platinum',img:'badges/badge_w5.jpg'},
+    {id:'w150',label:'-15kg',desc:'神话达成',icon:'🏆',tier:'platinum',img:'badges/badge_w5.jpg'},
+  ],
+  exercise:[
+    {id:'e10',label:'10分钟',desc:'初次尝试',icon:'🏃',tier:'bronze',img:'badges/badge_e1.jpg'},
+    {id:'e30',label:'30分钟',desc:'坚持不懈',icon:'🔥',tier:'bronze',img:'badges/badge_e2.jpg'},
+    {id:'e60',label:'60分钟',desc:'突破极限',icon:'⭐',tier:'silver',img:'badges/badge_e3.jpg'},
+    {id:'e90',label:'90分钟',desc:'超越自我',icon:'🌟',tier:'silver',img:'badges/badge_e4.jpg'},
+    {id:'e120',label:'120分钟',desc:'运动健将',icon:'💪',tier:'gold',img:'badges/badge_e5.jpg'},
+    {id:'e180',label:'180分钟',desc:'运动达人',icon:'🏆',tier:'gold',img:'badges/badge_e5.jpg'},
+  ],
+  checkin:[
+    // 每周运动X天
+    {id:'w1',label:'本周运动1天',desc:'开启旅程',icon:'🌱',tier:'bronze',img:'badges/badge_c1.jpg'},
+    {id:'w2',label:'本周运动2天',desc:'稳步起步',icon:'🌿',tier:'bronze',img:'badges/badge_c1.jpg'},
+    {id:'w3',label:'本周运动3天',desc:'初见成效',icon:'🌳',tier:'bronze',img:'badges/badge_c2.jpg'},
+    {id:'w4',label:'本周运动4天',desc:'持续进步',icon:'🌲',tier:'silver',img:'badges/badge_c2.jpg'},
+    {id:'w5',label:'本周运动5天',desc:'活力满满',icon:'🌴',tier:'silver',img:'badges/badge_c3.jpg'},
+    {id:'w6',label:'本周运动6天',desc:'超常发挥',icon:'🌟',tier:'gold',img:'badges/badge_c3.jpg'},
+    {id:'w7',label:'本周运动7天',desc:'完美一周！',icon:'🏵',tier:'gold',img:'badges/badge_c4.jpg'},
+    // 每月运动X天
+    {id:'m3',label:'本月运动3天',desc:'月度起步',icon:'📅',tier:'bronze',img:'badges/badge_c1.jpg'},
+    {id:'m5',label:'本月运动5天',desc:'月度探索',icon:'📆',tier:'bronze',img:'badges/badge_c1.jpg'},
+    {id:'m8',label:'本月运动8天',desc:'月度达人',icon:'🎯',tier:'silver',img:'badges/badge_c2.jpg'},
+    {id:'m10',label:'本月运动10天',desc:'稳定输出',icon:'💪',tier:'silver',img:'badges/badge_c2.jpg'},
+    {id:'m12',label:'本月运动12天',desc:'坚持不懈',icon:'🔥',tier:'silver',img:'badges/badge_c3.jpg'},
+    {id:'m15',label:'本月运动15天',desc:'自律女王',icon:'👑',tier:'gold',img:'badges/badge_c3.jpg'},
+    {id:'m18',label:'本月运动18天',desc:'超级自律',icon:'⭐',tier:'gold',img:'badges/badge_c4.jpg'},
+    {id:'m20',label:'本月运动20天',desc:'完美月度',icon:'🏆',tier:'gold',img:'badges/badge_c4.jpg'},
+    {id:'m25',label:'本月运动25天',desc:'月度传奇',icon:'💎',tier:'platinum',img:'badges/badge_c5.jpg'},
+    {id:'m30',label:'本月运动30天',desc:'不可思议！',icon:'🌈',tier:'platinum',img:'badges/badge_c5.jpg'},
+  ],
+  milestone:[
+    {id:'m1',label:'首次运动',desc:'勇敢迈出第一步',icon:'🎯',tier:'bronze',img:'badges/badge_m1.jpg'},
+    {id:'m50',label:'累计50分钟',desc:'初尝运动',icon:'🏃',tier:'bronze',img:'badges/badge_m2.jpg'},
+    {id:'m100',label:'累计100分钟',desc:'运动新星',icon:'💪',tier:'silver',img:'badges/badge_m2.jpg'},
+    {id:'m200',label:'累计200分钟',desc:'运动进阶',icon:'🔥',tier:'silver',img:'badges/badge_m3.jpg'},
+    {id:'m300',label:'累计300分钟',desc:'持续努力',icon:'⭐',tier:'silver',img:'badges/badge_m3.jpg'},
+    {id:'m400',label:'累计400分钟',desc:'稳步前进',icon:'✨',tier:'silver',img:'badges/badge_m3.jpg'},
+    {id:'m500',label:'累计500分钟',desc:'运动达人',icon:'🏆',tier:'gold',img:'badges/badge_m3.jpg'},
+    {id:'m600',label:'累计600分钟',desc:'坚持不懈',icon:'🌟',tier:'gold',img:'badges/badge_m4.jpg'},
+    {id:'m700',label:'累计700分钟',desc:'超越自我',icon:'💫',tier:'gold',img:'badges/badge_m4.jpg'},
+    {id:'m800',label:'累计800分钟',desc:'突破极限',icon:'🎖️',tier:'gold',img:'badges/badge_m4.jpg'},
+    {id:'m900',label:'累计900分钟',desc:'所向披靡',icon:'🏅',tier:'gold',img:'badges/badge_m4.jpg'},
+    {id:'m1000',label:'累计1000分钟',desc:'芭蕾公主',icon:'👸',tier:'platinum',img:'badges/badge_m4.jpg'},
+    {id:'m1500',label:'累计1500分钟',desc:'完美蜕变',icon:'🌸',tier:'platinum',img:'badges/badge_m5.jpg'},
+    {id:'m2000',label:'累计2000分钟',desc:'非凡成就',icon:'💎',tier:'platinum',img:'badges/badge_m5.jpg'},
+    {id:'m3000',label:'累计3000分钟',desc:'传奇之路',icon:'👑',tier:'platinum',img:'badges/badge_m5.jpg'},
+    {id:'m5000',label:'累计5000分钟',desc:'芭蕾女王',icon:'🏵️',tier:'platinum',img:'badges/badge_m5.jpg'},
+    {id:'mfirst',label:'达成首个目标',desc:'梦想成真',icon:'🌈',tier:'gold',img:'badges/badge_m5.jpg'},
+    {id:'mweek',label:'完美一周',desc:'每天都进步',icon:'💖',tier:'platinum',img:'badges/badge_m5.jpg'},
+    {id:'mfirst5',label:'首次减重5斤',desc:'里程碑达成',icon:'🎉',tier:'gold',img:'badges/badge_m5.jpg'},
+  ]
+};
+
+/* ===== App ===== */
+const App={
+  modules:[
+    {id:'weight',label:'体重',icon:'badges/badge_new1.jpg'},
+    {id:'diet',label:'饮食',icon:'badges/badge_new2.jpg'},
+    {id:'exercise',label:'运动',icon:'badges/badge_exercise_custom.jpg'},
+    {id:'calendar',label:'打卡',icon:'badges/badge_new3.jpg'},
+    {id:'badge',label:'成就',icon:'badges/badge_new5.jpg'},
+    {id:'data',label:'数据',icon:'badges/badge_new4.jpg'},
+    {id:'goal',label:'目标',icon:'badges/badge_goal.jpg'},
+    {id:'profile',label:'我的',icon:'badges/badge_profile.jpg'},
+  ],
+  current:'weight',
+  init(){
+    const now=new Date();
+    document.getElementById('headerDate').textContent='📅 '+(now.getMonth()+1)+'月'+now.getDate()+'日 '+['日','一','二','三','四','五','六'][now.getDay()];
+    const nav=document.getElementById('appNav');
+    nav.innerHTML=this.modules.map(m=>`<div class="nav-item ${m.id===this.current?'active':''}" data-module="${m.id}" onclick="App.switchModule('${m.id}')">${m.icon.endsWith('.jpg')?`<img src="${m.icon}" alt="${m.label}">`:`<span style="font-size:28px">${m.icon}</span>`}<span class="nav-label">${m.label}</span></div>`).join('');
+    const profile=Storage.get('profile',{});
+    if(profile.theme==='dark')document.documentElement.setAttribute('data-theme','dark');
+    Profile.renderHeader();
+    Weight.init();Diet.init();Exercise.init();Calendar.init();Badge.init();Data.init();Goal.init();Profile.init();
+    this.switchModule(this.current);
+    window.addEventListener('resize',()=>{if(this.current==='weight')Weight.renderChart();if(this.current==='data')Data.renderCharts()});
+  },
+  switchModule(id){
+    this.current=id;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.module===id));
+    document.querySelectorAll('.module').forEach(m=>m.classList.toggle('active',m.id==='module-'+id));
+    if(id==='weight'){Weight.render();Weight.renderChart()}
+    if(id==='diet')Diet.render();
+    if(id==='exercise')Exercise.render();
+    if(id==='calendar')Calendar.render();
+    if(id==='badge')Badge.render();
+    if(id==='data')Data.render();
+    if(id==='goal')Goal.render();
+    if(id==='profile')Profile.render();
+  },
+  toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+};
+
+/* ===== Module: Weight ===== */
+const Weight={
+  init(){document.getElementById('weightDate').value=DateUtils.today();this.render();this.renderChart();this.renderSizeChart()},
+  add(){
+    const date=document.getElementById('weightDate').value;
+    const m=parseFloat(document.getElementById('morningWeight').value);
+    const e=parseFloat(document.getElementById('eveningWeight').value);
+    const note=document.getElementById('weightNote').value;
+    // 维度数据
+    const waist=parseFloat(document.getElementById('waistSize').value)||null;
+    const hip=parseFloat(document.getElementById('hipSize').value)||null;
+    const thigh=parseFloat(document.getElementById('thighSize').value)||null;
+    const arm=parseFloat(document.getElementById('armSize').value)||null;
+    if(!date){App.toast('请选择日期');return}
+    if(!m&&!e&&!waist&&!hip&&!thigh&&!arm){App.toast('请至少填写一项数据');return}
+    const records=Storage.get('weight_records',[]);
+    const existing=records.findIndex(r=>r.date===date);
+    const rec={id:DateUtils.uid(),date,morningWeight:m||null,eveningWeight:e||null,note,waist,hip,thigh,arm,createdAt:new Date().toISOString()};
+    if(existing>=0)records[existing]=rec;else records.push(rec);
+    Storage.set('weight_records',records);
+    document.getElementById('morningWeight').value='';document.getElementById('eveningWeight').value='';document.getElementById('weightNote').value='';
+    document.getElementById('waistSize').value='';document.getElementById('hipSize').value='';document.getElementById('thighSize').value='';document.getElementById('armSize').value='';
+    App.toast('记录已保存');
+    this.render();this.renderChart();
+    Badge.checkWeightBadges();
+  },
+  render(){
+    const records=Storage.get('weight_records',[]).sort((a,b)=>b.date.localeCompare(a.date));
+    const profile=Storage.get('profile',{});
+    const goals=Storage.get('goals',{});
+    const cur=records.find(r=>r.morningWeight);
+    document.getElementById('curWeight').textContent=cur?cur.morningWeight:'--';
+    const target=goals.longTerm?.targetWeight||goals.shortTerm?.targetWeight||profile.targetWeight||'--';
+    document.getElementById('targetWeightW').textContent=target;
+    if(cur&&target&&target!=='--')document.getElementById('weightGap').textContent=(cur.morningWeight-target).toFixed(1);
+    else document.getElementById('weightGap').textContent='--';
+    const list=document.getElementById('weightList');
+    if(records.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">📝</div>暂无记录，快开始记录吧</div>';return}
+    list.innerHTML=records.map(r=>{
+      let subText=`晨起 ${r.morningWeight||'--'} kg / 睡前 ${r.eveningWeight||'--'} kg`;
+      const sizes=[];
+      if(r.waist) sizes.push(`腰${r.waist}`);
+      if(r.hip) sizes.push(`臀${r.hip}`);
+      if(r.thigh) sizes.push(`腿${r.thigh}`);
+      if(r.arm) sizes.push(`臂${r.arm}`);
+      const sizeText=sizes.length?' | '+sizes.join(' '):'';
+      return `<div class="list-item"><div class="item-main"><div class="item-title">${DateUtils.format(r.date)} ${r.note?'· '+r.note:''}</div><div class="item-sub">${subText}${sizeText}</div></div><button class="btn-icon item-delete" onclick="Weight.del('${r.id}')">🗑</button></div>`;
+    }).join('');
+  },
+  renderChart(){
+    const records=Storage.get('weight_records',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const canvas=document.getElementById('weightChart');
+    const empty=document.getElementById('weightEmpty');
+    if(records.length===0){empty.style.display='block';canvas.style.display='none';return}
+    empty.style.display='none';canvas.style.display='block';
+    const labels=records.map(r=>DateUtils.format(r.date));
+    ChartUtils.line(canvas,[
+      {data:records.map(r=>r.morningWeight),color:'#E8A4B8',label:'晨起体重'},
+      {data:records.map(r=>r.eveningWeight),color:'#C8E6D9',label:'睡前体重'}
+    ],labels,{pad:1});
+  },
+  renderSizeChart(){
+    const records=Storage.get('weight_records',[]).filter(r=>r.waist||r.hip||r.thigh||r.arm).sort((a,b)=>a.date.localeCompare(b.date));
+    const canvas=document.getElementById('sizeChart');
+    const empty=document.getElementById('sizeEmpty');
+    if(records.length===0){empty.style.display='block';canvas.style.display='none';return}
+    empty.style.display='none';canvas.style.display='block';
+    const labels=records.map(r=>DateUtils.format(r.date));
+    const datasets=[
+      {data:records.map(r=>r.waist),color:'#FF6B6B',label:'腰围'},
+      {data:records.map(r=>r.hip),color:'#4ECDC4',label:'臀围'},
+      {data:records.map(r=>r.thigh),color:'#FFE66D',label:'大腿围'},
+      {data:records.map(r=>r.arm),color:'#A8E6CF',label:'手臂围'}
+    ].filter(d=>d.data.some(v=>v));
+    ChartUtils.line(canvas,datasets,labels,{pad:1});
+  },
+  del(id){Storage.set('weight_records',Storage.get('weight_records',[]).filter(r=>r.id!==id));this.render();this.renderChart();this.renderSizeChart();App.toast('已删除')},
+  clearAll(){if(confirm('确定清空所有体重记录？')){Storage.remove('weight_records');this.render();this.renderChart();this.renderSizeChart();App.toast('已清空')}}
+};
+
+/* ===== Module: Diet ===== */
+const Diet={
+  curDate:DateUtils.today(),
+  imgData:null,
+  init(){document.getElementById('dietDate').value=this.curDate;this.render()},
+  previewImg(input){
+    const file=input.files[0];if(!file)return;
+    ImageUtils.compress(file,data=>{this.imgData=data;const p=document.getElementById('dietImgPreview');p.src=data;p.style.display='block'});
+  },
+  add(){
+    const date=document.getElementById('dietDate').value;
+    const meal=document.getElementById('dietMeal').value;
+    const name=document.getElementById('dietName').value;
+    const cal=parseInt(document.getElementById('dietCalories').value)||0;
+    if(!name){App.toast('请输入食物名称');return}
+    const all=Storage.get('diet_records',{});
+    if(!all[date])all[date]=[];
+    all[date].push({id:DateUtils.uid(),mealType:meal,foodName:name,calories:cal,image:this.imgData,createdAt:new Date().toISOString()});
+    Storage.set('diet_records',all);
+    document.getElementById('dietName').value='';document.getElementById('dietCalories').value='';
+    document.getElementById('dietImage').value='';document.getElementById('dietImgPreview').style.display='none';this.imgData=null;
+    App.toast('饮食已记录');this.render();
+  },
+  render(){
+    this.curDate=document.getElementById('dietDate').value;
+    const all=Storage.get('diet_records',{});
+    const records=all[this.curDate]||[];
+    const total=records.reduce((s,r)=>s+(r.calories||0),0);
+    document.getElementById('todayCalories').textContent=total;
+    const mealNames={breakfast:'早餐',lunch:'午餐',dinner:'晚餐',snack:'加餐',supplement:'补剂'};
+    const mealIcons={breakfast:'☕',lunch:'🍽',dinner:'🌙',snack:'🍪',supplement:'💊'};
+    const grouped=['breakfast','lunch','dinner','snack','supplement'].map(t=>({type:t,items:records.filter(r=>r.mealType===t)})).filter(g=>g.items.length>0);
+    const list=document.getElementById('dietList');
+    if(grouped.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">🍽</div>今日还没有饮食记录</div>';return}
+    list.innerHTML=grouped.map(g=>`<div class="meal-group"><div class="meal-group-header"><span class="meal-icon">${mealIcons[g.type]}</span>${mealNames[g.type]} · ${g.items.reduce((s,r)=>s+(r.calories||0),0)} kcal</div>${g.items.map(r=>`<div class="diet-item">${r.image?`<img src="${r.image}">`:'<div style="width:60px;height:60px;border-radius:8px;background:var(--ballet-pink);display:flex;align-items:center;justify-content:center;font-size:24px">'+mealIcons[r.mealType]+'</div>'}<div class="diet-info"><div class="diet-name">${r.foodName}</div><div class="diet-cal">${r.calories?r.calories+' kcal':'未记录热量'}</div></div><button class="btn-icon" onclick="Diet.del('${r.id}')">🗑</button></div>`).join('')}</div>`).join('');
+  },
+  del(id){
+    const all=Storage.get('diet_records',{});
+    if(all[this.curDate])all[this.curDate]=all[this.curDate].filter(r=>r.id!==id);
+    Storage.set('diet_records',all);this.render();
+  }
+};
+
+/* ===== Module: Exercise ===== */
+const Exercise={
+  presets:[
+    {name:'跑步',cal:600},{name:'快走',cal:300},{name:'游泳',cal:500},{name:'瑜伽',cal:200},
+    {name:'跳绳',cal:600},{name:'骑车',cal:400},{name:'欧阳春晓颈椎操',cal:320},{name:'刘畊宏健身操',cal:450},
+    {name:'周六野马甲线',cal:280},{name:'帕梅拉燃脂舞',cal:400},{name:'拉伸放松',cal:150}
+  ],
+  init(){
+    document.getElementById('exerciseDate').value=DateUtils.today();
+    let templates=Storage.get('exercise_templates',null);
+    if(!templates){templates=this.presets.map(p=>({id:DateUtils.uid(),name:p.name,defaultCaloriesPerHour:p.cal,isCustom:false}));Storage.set('exercise_templates',templates)}
+    this.renderTemplateOptions();this.render();
+  },
+  renderTemplateOptions(){
+    const templates=Storage.get('exercise_templates',[]);
+    document.getElementById('exerciseTemplate').innerHTML='<option value="">选择模板</option>'+templates.map(t=>`<option value="${t.id}" data-cal="${t.defaultCaloriesPerHour}">${t.name} (${t.defaultCaloriesPerHour}kcal/h)</option>`).join('');
+  },
+  onTemplateChange(){
+    const sel=document.getElementById('exerciseTemplate');
+    const opt=sel.options[sel.selectedIndex];
+    if(opt.value){document.getElementById('exerciseName').value=opt.textContent.split(' (')[0];this.calcCalories()}
+  },
+  calcCalories(){
+    const sel=document.getElementById('exerciseTemplate');
+    const opt=sel.options[sel.selectedIndex];
+    const dur=parseInt(document.getElementById('exerciseDuration').value)||0;
+    if(opt.value&&opt.dataset.cal&&dur){document.getElementById('exerciseCalories').value=Math.round(opt.dataset.cal/60*dur)}
+  },
+  add(){
+    const date=document.getElementById('exerciseDate').value;
+    const name=document.getElementById('exerciseName').value;
+    const dur=parseInt(document.getElementById('exerciseDuration').value);
+    const cal=parseInt(document.getElementById('exerciseCalories').value)||0;
+    if(!name){App.toast('请输入运动名称');return}
+    if(!dur||dur<=0){App.toast('请输入有效时长');return}
+    const records=Storage.get('exercise_records',[]);
+    records.push({id:DateUtils.uid(),date,exerciseName:name,duration:dur,caloriesBurned:cal,createdAt:new Date().toISOString()});
+    Storage.set('exercise_records',records);
+    document.getElementById('exerciseName').value='';document.getElementById('exerciseDuration').value='';document.getElementById('exerciseCalories').value='';document.getElementById('exerciseTemplate').value='';
+    App.toast('运动记录已保存');this.render();
+    Badge.checkExerciseBadges();
+    Badge.autoCheckCheckinBadges();
+  },
+  saveTemplate(){
+    const name=document.getElementById('exerciseName').value;
+    const cal=parseInt(document.getElementById('exerciseCalories').value);
+    const dur=parseInt(document.getElementById('exerciseDuration').value);
+    if(!name||!dur){App.toast('请先填写运动名称和时长');return}
+    const perHour=Math.round(cal/dur*60)||0;
+    if(perHour<=0){App.toast('热量计算异常');return}
+    const templates=Storage.get('exercise_templates',[]);
+    templates.push({id:DateUtils.uid(),name,defaultCaloriesPerHour:perHour,isCustom:true});
+    Storage.set('exercise_templates',templates);
+    this.renderTemplateOptions();App.toast('模板已保存');
+  },
+  render(){
+    const records=Storage.get('exercise_records',[]).sort((a,b)=>b.date.localeCompare(a.date));
+    const weekStart=DateUtils.weekStart();
+    const weekRecords=records.filter(r=>r.date>=weekStart);
+    document.getElementById('weekDuration').textContent=weekRecords.reduce((s,r)=>s+r.duration,0);
+    document.getElementById('weekCalories').textContent=weekRecords.reduce((s,r)=>s+r.caloriesBurned,0);
+    const list=document.getElementById('exerciseList');
+    if(records.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">🏃</div>暂无运动记录</div>'}
+    else list.innerHTML=records.map(r=>`<div class="list-item"><div class="item-main"><div class="item-title">${r.exerciseName}</div><div class="item-sub">${DateUtils.format(r.date)} · ${r.duration}分钟</div></div><div class="item-meta">${r.caloriesBurned} kcal</div><button class="btn-icon item-delete" onclick="Exercise.del('${r.id}')">🗑</button></div>`).join('');
+    const templates=Storage.get('exercise_templates',[]);
+    document.getElementById('templateList').innerHTML=templates.map(t=>`<div class="list-item"><div class="item-main"><div class="item-title">${t.name} ${t.isCustom?'<span class="tag tag-pink">自定义</span>':'<span class="tag tag-mint">预设</span>'}</div><div class="item-sub">${t.defaultCaloriesPerHour} kcal/小时</div></div>${t.isCustom?`<button class="btn-icon item-delete" onclick="Exercise.delTemplate('${t.id}')">🗑</button>`:''}</div>`).join('');
+  },
+  del(id){Storage.set('exercise_records',Storage.get('exercise_records',[]).filter(r=>r.id!==id));this.render();App.toast('已删除')},
+  delTemplate(id){Storage.set('exercise_templates',Storage.get('exercise_templates',[]).filter(t=>t.id!==id));this.renderTemplateOptions();this.render();App.toast('模板已删除')},
+  showAddTemplateForm(){document.getElementById('addTemplateModal').style.display='flex';document.getElementById('newTemplateName').value='';document.getElementById('newTemplateCal').value=''},
+  hideAddTemplateForm(){document.getElementById('addTemplateModal').style.display='none'},
+  addTemplateDirectly(){const name=document.getElementById('newTemplateName').value.trim();const cal=parseInt(document.getElementById('newTemplateCal').value)||0;if(!name){App.toast('请输入运动名称');return}const templates=Storage.get('exercise_templates',[]);templates.push({id:DateUtils.uid(),name,defaultCaloriesPerHour:cal,isCustom:true});Storage.set('exercise_templates',templates);this.renderTemplateOptions();this.render();this.hideAddTemplateForm();App.toast('运动种类已添加')},
+  clearAll(){if(confirm('确定清空所有运动记录？')){Storage.remove('exercise_records');this.render();App.toast('已清空')}}
+};
+
+/* ===== Module: Calendar ===== */
+const Calendar={
+  viewDate:new Date(),
+  init(){this.render()},
+  changeMonth(d){this.viewDate.setMonth(this.viewDate.getMonth()+d);this.render()},
+  today(){this.viewDate=new Date();this.render()},
+  isChecked(date){
+    const w=Storage.get('weight_records',[]).some(r=>r.date===date);
+    const d=Storage.get('diet_records',{});const dHas=d[date]&&d[date].length>0;
+    const e=Storage.get('exercise_records',[]).some(r=>r.date===date);
+    return w||dHas||e;
+  },
+  getActivities(date){
+    const acts=[];
+    if(Storage.get('weight_records',[]).some(r=>r.date===date))acts.push('体重');
+    const d=Storage.get('diet_records',{});if(d[date]&&d[date].length>0)acts.push(`饮食(${d[date].length}条)`);
+    if(Storage.get('exercise_records',[]).some(r=>r.date===date))acts.push('运动');
+    return acts;
+  },
+  render(){
+    const y=this.viewDate.getFullYear(),m=this.viewDate.getMonth();
+    document.getElementById('calMonthTitle').textContent=y+'年'+(m+1)+'月';
+    const weekdays=['日','一','二','三','四','五','六'];
+    document.getElementById('calendarWeekdays').innerHTML=weekdays.map(w=>`<div class="calendar-weekday">${w}</div>`).join('');
+    const first=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();
+    const today=DateUtils.today();
+    let html='';
+    const prevDays=new Date(y,m,0).getDate();
+    for(let i=first-1;i>=0;i--){html+=`<div class="calendar-day other-month"><span class="day-num">${prevDays-i}</span></div>`}
+    let checkedCount=0;
+    for(let d=1;d<=days;d++){
+      const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const checked=this.isChecked(dateStr);
+      if(checked)checkedCount++;
+      const isToday=dateStr===today;
+      html+=`<div class="calendar-day ${checked?'checked':''} ${isToday?'today':''}" onclick="Calendar.showDetail('${dateStr}')"><span class="day-num">${d}</span>${checked?'<span class="day-dot"></span>':''}</div>`;
+    }
+    const total=first+days;const nextCells=total%7===0?0:7-total%7;
+    for(let i=1;i<=nextCells;i++){html+=`<div class="calendar-day other-month"><span class="day-num">${i}</span></div>`}
+    document.getElementById('calendarDays').innerHTML=html;
+    let streak=0;let dt=today;
+    while(this.isChecked(dt)){streak++;dt=DateUtils.addDays(dt,-1)}
+    document.getElementById('streakDays').textContent=streak;
+    document.getElementById('monthRate').textContent=Math.round(checkedCount/days*100);
+    document.getElementById('totalCheckins').textContent=this.getAllCheckedCount();
+    Badge.checkStreakBadges(streak);
+  },
+  getAllCheckedCount(){
+    const dates=new Set();
+    Storage.get('weight_records',[]).forEach(r=>dates.add(r.date));
+    Object.keys(Storage.get('diet_records',{})).forEach(d=>{if(Storage.get('diet_records',{})[d].length>0)dates.add(d)});
+    Storage.get('exercise_records',[]).forEach(r=>dates.add(r.date));
+    return dates.size;
+  },
+  showDetail(date){
+    const acts=this.getActivities(date);
+    document.getElementById('calDetailTitle').textContent=DateUtils.formatFull(date)+' 详情';
+    const detail=document.getElementById('calDetail');
+    if(acts.length===0){detail.innerHTML='<div class="empty">当日暂无记录</div>';return}
+    detail.innerHTML=acts.map(a=>`<div class="list-item"><div class="item-main"><div class="item-title">${a}</div></div><span class="tag tag-pink">已完成</span></div>`).join('');
+  }
+};
+
+/* ===== Module: Badge ===== */
+const Badge={
+  filter:'all',
+  init(){this.render()},
+  setFilter(f,btn){
+    this.filter=f;
+    document.querySelectorAll('#badgeFilters .filter-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    this.render();
+  },
+  // 自动计算本周/本月运动天数并更新成就
+  autoCheckCheckinBadges(){
+    const records=Storage.get('exercise_records',[]);
+    const today=new Date();
+    const now=today.getTime();
+
+    // 计算本周（周一到周日）
+    const dayOfWeek=today.getDay()||7;
+    const monday=new Date(today);
+    monday.setDate(today.getDate()-dayOfWeek+1);
+    monday.setHours(0,0,0,0);
+    const sunday=new Date(monday);
+    sunday.setDate(monday.getDate()+6);
+    sunday.setHours(23,59,59,999);
+
+    // 计算本月
+    const firstOfMonth=new Date(today.getFullYear(),today.getMonth(),1);
+    const lastOfMonth=new Date(today.getFullYear(),today.getMonth()+1,0);
+    lastOfMonth.setHours(23,59,59,999);
+
+    // 统计本周运动天数
+    const weekDays=new Set();
+    records.forEach(r=>{
+      const d=new Date(r.date).getTime();
+      if(d>=monday.getTime()&&d<=sunday.getTime())weekDays.add(r.date);
+    });
+
+    // 统计本月运动天数
+    const monthDays=new Set();
+    records.forEach(r=>{
+      const d=new Date(r.date).getTime();
+      if(d>=firstOfMonth.getTime()&&d<=lastOfMonth.getTime())monthDays.add(r.date);
+    });
+
+    // 自动解锁对应的成就
+    const earned=this.getEarned();
+    const weekCount=weekDays.size;
+    const monthCount=monthDays.size;
+
+    // 检查并添加本周成就
+    for(let i=1;i<=7;i++){
+      if(weekCount>=i){
+        const id='w'+i;
+        if(!earned.find(b=>b.id===id)){
+          earned.push({id,earnedAt:new Date().toISOString(),note:'本周运动'+weekCount+'天',auto:true});
+        }
+      }
+    }
+
+    // 检查并添加本月成就
+    const monthBadges=[3,5,8,10,12,15,18,20,25,30];
+    monthBadges.forEach(m=>{
+      if(monthCount>=m){
+        const id='m'+m;
+        if(!earned.find(b=>b.id===id)){
+          earned.push({id,earnedAt:new Date().toISOString(),note:'本月运动'+monthCount+'天',auto:true});
+        }
+      }
+    });
+
+    Storage.set('earned_badges',earned);
+  },
+  getEarned(){
+    return Storage.get('earned_badges',[]);
+  },
+  earnBadge(id){
+    const earned=this.getEarned();
+    if(!earned.find(b=>b.id===id)){
+      earned.push({id,earnedAt:new Date().toISOString(),note:'',auto:false});
+      Storage.set('earned_badges',earned);
+      App.toast('🎉 获得新成就！');
+    }
+  },
+  getBadgeNote(id){
+    const earned=this.getEarned().find(b=>b.id===id);
+    return earned?earned.note:'';
+  },
+  updateNote(id,note){
+    const earned=this.getEarned();
+    const idx=earned.findIndex(b=>b.id===id);
+    if(idx>=0){earned[idx].note=note}else{earned.push({id,earnedAt:new Date().toISOString(),note,auto:false})}
+    Storage.set('earned_badges',earned);
+  },
+  toggleBadge(id){
+    const earned=this.getEarned();
+    const idx=earned.findIndex(b=>b.id===id);
+    if(idx>=0){
+      earned.splice(idx,1);
+      Storage.set('earned_badges',earned);
+      App.toast('已取消解锁');
+    }else{
+      earned.push({id,earnedAt:new Date().toISOString(),note:'',customLabel:'',auto:false});
+      Storage.set('earned_badges',earned);
+      App.toast('🎉 已手动解锁！');
+    }
+    this.render();
+  },
+  getCustomLabel(id){
+    const earned=this.getEarned().find(b=>b.id===id);
+    return earned&&earned.customLabel?earned.customLabel:null;
+  },
+  isAutoEarned(id){
+    const earned=this.getEarned().find(b=>b.id===id);
+    return earned&&earned.auto===true;
+  },
+  editLabel(id,currentLabel,badgeDef){
+    const earned=this.getEarned();
+    const idx=earned.findIndex(b=>b.id===id);
+    if(idx<0){
+      App.toast('请先解锁此成就');
+      return;
+    }
+    const newLabel=prompt('请输入自定义数值（如：-5.5kg）：',currentLabel);
+    if(newLabel&&newLabel!==currentLabel){
+      earned[idx].customLabel=newLabel;
+      Storage.set('earned_badges',earned);
+      App.toast('已更新数值');
+      this.render();
+    }
+  },
+  render(){
+    // 先自动检查打卡成就
+    this.autoCheckCheckinBadges();
+    const earned=this.getEarned();
+    let html='';
+
+    // 减肥、运动、里程碑成就 - 单独显示
+    ['weight','exercise','milestone'].forEach(cat=>{
+      const catNames={weight:'🏆 减肥成就',exercise:'💪 运动成就',milestone:'🎯 里程碑成就'};
+      if(this.filter!=='all'&&this.filter!==cat)return;
+      html+=`<div style="margin-bottom:24px"><h3 style="font-size:16px;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px">${catNames[cat]}</h3><div class="badge-grid">`;
+
+      BadgeDefs[cat].forEach(b=>{
+        const isEarned=earned.find(e=>e.id===b.id);
+        const note=isEarned?isEarned.note:'';
+        const customLabel=this.getCustomLabel(b.id);
+        const displayLabel=customLabel||b.label;
+        const sparkles=isEarned?'<div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div>':'';
+        const tierTag=isEarned?`<span class="badge-tier ${b.tier}">${b.tier==='platinum'?'💎':b.tier==='gold'?'🥇':b.tier==='silver'?'🥈':'🥉'}</span>`:'';
+
+        html+=`<div class="badge-card ${isEarned?'':'locked'}">
+          ${isEarned?'<div class="badge-ribbon"></div>':''}
+          ${tierTag}
+          <div class="badge-icon ${b.tier}" onclick="Badge.toggleBadge('${b.id}')" style="cursor:pointer" title="点击切换解锁状态">
+            ${sparkles}
+            ${b.img?`<img src="${b.img}" alt="${b.label}" style="${isEarned?'':'filter:grayscale(0.7) opacity(0.6);'}">`:`<span>${b.icon}</span>`}
+          </div>
+          <div class="badge-label">${displayLabel}${customLabel?' ✏️':''}</div>
+          <div class="badge-desc">${b.desc}</div>
+          <div class="badge-note">${isEarned&&note?note:(isEarned?'快来记录吧':'未解锁')}</div>
+          <div class="badge-actions">
+            ${isEarned
+              ?`<button class="btn btn-sm btn-outline" onclick="Badge.editNote('${b.id}','${note.replace(/'/g,"\\'")}')">📝</button>
+               <button class="btn btn-sm btn-outline" onclick="Badge.editLabel('${b.id}','${b.label}',BadgeDefs.${cat}.find(x=>x.id==='${b.id}'))">✏️</button>
+               <button class="btn btn-sm btn-outline" onclick="Badge.toggleBadge('${b.id}')">🔓</button>`
+              :`<button class="btn btn-sm btn-primary" onclick="Badge.toggleBadge('${b.id}')">🔒 解锁</button>`}
+          </div>
+        </div>`;
+      });
+      html+='</div></div>';
+    });
+
+    // 打卡成就 - 分成每周和每月两个子分类
+    if(this.filter==='all'||this.filter==='checkin'){
+      // 每周打卡
+      html+=`<div style="margin-bottom:24px">
+        <h3 style="font-size:16px;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          📆 每周打卡 <span class="tag tag-lavender" style="font-size:11px;padding:2px 8px">本周完成即可解锁</span>
+        </h3>
+        <div class="badge-grid">`;
+      const weekBadges=BadgeDefs.checkin.filter(b=>b.id.startsWith('w'));
+      weekBadges.forEach(b=>{
+        const isEarned=earned.find(e=>e.id===b.id);
+        const note=isEarned?isEarned.note:'';
+        const sparkles=isEarned?'<div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div>':'';
+        const tierTag=isEarned?`<span class="badge-tier ${b.tier}">${b.tier==='platinum'?'💎':b.tier==='gold'?'🥇':b.tier==='silver'?'🥈':'🥉'}</span>`:'';
+        const autoTag=this.isAutoEarned(b.id)?'<span class="tag tag-mint" style="font-size:10px;padding:1px 6px">自动</span>':'';
+
+        html+=`<div class="badge-card ${isEarned?'':'locked'}">
+          ${isEarned?'<div class="badge-ribbon"></div>':''}
+          ${tierTag}
+          <div class="badge-icon ${b.tier}" onclick="Badge.toggleBadge('${b.id}')" style="cursor:pointer" title="点击切换解锁状态">
+            ${sparkles}
+            ${b.img?`<img src="${b.img}" alt="${b.label}" style="${isEarned?'':'filter:grayscale(0.7) opacity(0.6);'}">`:`<span>${b.icon}</span>`}
+          </div>
+          <div class="badge-label">${b.label}</div>
+          <div class="badge-desc">${b.desc} ${autoTag}</div>
+          <div class="badge-note">${isEarned&&note?note:(isEarned?'快来记录吧':'未解锁')}</div>
+          <div class="badge-actions">
+            ${isEarned
+              ?`<button class="btn btn-sm btn-outline" onclick="Badge.toggleBadge('${b.id}')">🔓</button>`
+              :`<button class="btn btn-sm btn-primary" onclick="Badge.toggleBadge('${b.id}')">🔒 解锁</button>`}
+          </div>
+        </div>`;
+      });
+      html+='</div></div>';
+
+      // 每月打卡
+      html+=`<div style="margin-bottom:24px">
+        <h3 style="font-size:16px;color:var(--text-primary);margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          🗓️ 每月打卡 <span class="tag tag-lavender" style="font-size:11px;padding:2px 8px">本月完成即可解锁</span>
+        </h3>
+        <div class="badge-grid">`;
+      const monthBadges=BadgeDefs.checkin.filter(b=>b.id.startsWith('m'));
+      monthBadges.forEach(b=>{
+        const isEarned=earned.find(e=>e.id===b.id);
+        const note=isEarned?isEarned.note:'';
+        const sparkles=isEarned?'<div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div><div class="badge-sparkle"></div>':'';
+        const tierTag=isEarned?`<span class="badge-tier ${b.tier}">${b.tier==='platinum'?'💎':b.tier==='gold'?'🥇':b.tier==='silver'?'🥈':'🥉'}</span>`:'';
+        const autoTag=this.isAutoEarned(b.id)?'<span class="tag tag-mint" style="font-size:10px;padding:1px 6px">自动</span>':'';
+
+        html+=`<div class="badge-card ${isEarned?'':'locked'}">
+          ${isEarned?'<div class="badge-ribbon"></div>':''}
+          ${tierTag}
+          <div class="badge-icon ${b.tier}" onclick="Badge.toggleBadge('${b.id}')" style="cursor:pointer" title="点击切换解锁状态">
+            ${sparkles}
+            ${b.img?`<img src="${b.img}" alt="${b.label}" style="${isEarned?'':'filter:grayscale(0.7) opacity(0.6);'}">`:`<span>${b.icon}</span>`}
+          </div>
+          <div class="badge-label">${b.label}</div>
+          <div class="badge-desc">${b.desc} ${autoTag}</div>
+          <div class="badge-note">${isEarned&&note?note:(isEarned?'快来记录吧':'未解锁')}</div>
+          <div class="badge-actions">
+            ${isEarned
+              ?`<button class="btn btn-sm btn-outline" onclick="Badge.toggleBadge('${b.id}')">🔓</button>`
+              :`<button class="btn btn-sm btn-primary" onclick="Badge.toggleBadge('${b.id}')">🔒 解锁</button>`}
+          </div>
+        </div>`;
+      });
+      html+='</div></div>';
+    }
+
+    document.getElementById('badgeGrid').innerHTML=html||'<div class="empty"><div class="empty-icon">🏆</div>暂无成就记录</div>';
+    
+    // 更新统计
+    const weightEarned=earned.filter(e=>BadgeDefs.weight.find(b=>b.id===e.id)).length;
+    const exEarned=earned.filter(e=>BadgeDefs.exercise.find(b=>b.id===e.id)).length;
+    let streak=0;let dt=DateUtils.today();
+    while(Calendar.isChecked(dt)){streak++;dt=DateUtils.addDays(dt,-1)}
+    document.getElementById('badgeEarned').textContent=earned.length;
+    document.getElementById('badgeWeight').textContent=weightEarned;
+    document.getElementById('badgeExercise').textContent=exEarned;
+    document.getElementById('badgeStreak').textContent=streak;
+  },
+  editNote(id,currentNote){
+    const note=prompt('为这个成就添加备注：',currentNote||'');
+    if(note!==null){
+      this.updateNote(id,note);
+      this.render();
+    }
+  },
+  checkWeightBadges(){
+    const profile=Storage.get('profile',{});
+    const weights=Storage.get('weight_records',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const start=profile.startWeight||weights[0]?.morningWeight;
+    const cur=weights[weights.length-1]?.morningWeight;
+    if(!start||!cur)return;
+    const lost=start-cur;
+    BadgeDefs.weight.forEach(b=>{
+      const target=parseFloat(b.label.replace('-',''));
+      if(lost>=target)this.earnBadge(b.id);
+    });
+  },
+  checkExerciseBadges(){
+    const records=Storage.get('exercise_records',[]);
+    const totalMin=records.reduce((s,r)=>s+r.duration,0);
+    const today=DateUtils.today();
+    const todayRec=records.filter(r=>r.date===today);
+    const todayMin=todayRec.reduce((s,r)=>s+r.duration,0);
+    
+    BadgeDefs.exercise.forEach(b=>{
+      const target=parseInt(b.label);
+      if(target&&todayMin>=target)this.earnBadge(b.id);
+    });
+    
+    if(totalMin>=100)this.earnBadge('m100');
+    if(totalMin>=500)this.earnBadge('m500');
+    if(totalMin>=1000)this.earnBadge('m1000');
+  },
+  checkStreakBadges(streak){
+    if(streak>=3)this.earnBadge('c3');
+    if(streak>=7)this.earnBadge('c7');
+    if(streak>=14)this.earnBadge('c14');
+    if(streak>=21)this.earnBadge('c21');
+    if(streak>=30)this.earnBadge('c30');
+    if(streak>=60)this.earnBadge('c60');
+    if(streak>=100)this.earnBadge('c100');
+  }
+};
+
+/* ===== Module: Data ===== */
+const Data={
+  range:7,
+  setRange(r,btn){this.range=r;document.querySelectorAll('#module-data .filter-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');this.render()},
+  init(){this.render()},
+  render(){
+    const profile=Storage.get('profile',{});
+    const weights=Storage.get('weight_records',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const exercises=Storage.get('exercise_records',[]);
+    const diets=Storage.get('diet_records',{});
+    const cur=weights[weights.length-1];
+    if(cur&&profile.height){const bmi=(cur.morningWeight/(profile.height/100)**2).toFixed(1);document.getElementById('metricBMI').textContent=bmi}else document.getElementById('metricBMI').textContent='--';
+    const weekStart=DateUtils.weekStart();
+    const weekW=weights.filter(w=>w.date>=weekStart);
+    if(weekW.length>=2)document.getElementById('metricWeekLoss').textContent=(weekW[0].morningWeight-weekW[weekW.length-1].morningWeight).toFixed(1);
+    else document.getElementById('metricWeekLoss').textContent='--';
+    document.getElementById('metricTotalEx').textContent=exercises.reduce((s,e)=>s+e.duration,0);
+    document.getElementById('metricTotalCheck').textContent=Calendar.getAllCheckedCount();
+    this.renderCharts();
+    this.renderHeatmap();
+  },
+  renderCharts(){
+    const weights=Storage.get('weight_records',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    let wData=weights;
+    if(this.range>0){const start=DateUtils.addDays(DateUtils.today(),-this.range+1);wData=weights.filter(w=>w.date>=start)}
+    const wLabels=wData.map(w=>DateUtils.format(w.date));
+    ChartUtils.line(document.getElementById('dataWeightChart'),[{data:wData.map(w=>w.morningWeight),color:'#E8A4B8',label:'晨起体重'}],wLabels,{pad:1});
+    // 维度曲线
+    const sizeData=weights.filter(w=>w.waist||w.hip||w.thigh||w.arm);
+    if(sizeData.length>0){
+      const sLabels=sizeData.map(w=>DateUtils.format(w.date));
+      ChartUtils.line(document.getElementById('dataSizeChart'),[
+        {data:sizeData.map(w=>w.waist),color:'#FF6B6B',label:'腰围'},
+        {data:sizeData.map(w=>w.hip),color:'#4ECDC4',label:'臀围'},
+        {data:sizeData.map(w=>w.thigh),color:'#FFE66D',label:'大腿围'},
+        {data:sizeData.map(w=>w.arm),color:'#A8E6CF',label:'手臂围'}
+      ],sLabels,{pad:1});
+    }
+    const exercises=Storage.get('exercise_records',[]);
+    let eData=exercises;
+    if(this.range>0){const start=DateUtils.addDays(DateUtils.today(),-this.range+1);eData=exercises.filter(e=>e.date>=start)}
+    const eMap={};eData.forEach(e=>{eMap[e.exerciseName]=(eMap[e.exerciseName]||0)+e.duration});
+    ChartUtils.pie(document.getElementById('dataExercisePie'),Object.values(eMap),Object.keys(eMap));
+    const diets=Storage.get('diet_records',{});
+    const days=this.range>0?this.range:7;
+    const dLabels=[],dData=[];
+    for(let i=days-1;i>=0;i--){const d=DateUtils.addDays(DateUtils.today(),-i);dLabels.push(d);dData.push((diets[d]||[]).reduce((s,r)=>s+(r.calories||0),0))}
+    ChartUtils.bar(document.getElementById('dataDietBar'),dData,dLabels);
+  },
+  renderHeatmap(){
+    const html=[];const today=DateUtils.today();
+    for(let i=29;i>=0;i--){
+      const d=DateUtils.addDays(today,-i);const checked=Calendar.isChecked(d);
+      html.push(`<div style="aspect-ratio:1;border-radius:4px;background:${checked?'var(--ballet-pink-deep)':'var(--border)'}" title="${d}"></div>`);
+    }
+    document.getElementById('heatmap').innerHTML=html.join('');
+  }
+};
+
+/* ===== Module: Goal ===== */
+const Goal={
+  init(){this.render()},
+  render(){
+    const profile=Storage.get('profile',{});
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    const start=profile.startWeight;
+    const weights=Storage.get('weight_records',[]).sort((a,b)=>a.date.localeCompare(b.date));
+    const cur=weights[weights.length-1];
+    
+    // 短期目标
+    const st=goals.shortTerm||{};
+    document.getElementById('goalShortWeight').value=st.targetWeight||'';
+    document.getElementById('goalShortDate').value=st.targetDate||'';
+    document.getElementById('goalShortLabel').value=st.label||'';
+    document.getElementById('goalShortStart').textContent=start||'--';
+    document.getElementById('goalShortCurrent').textContent=cur?cur.morningWeight:'--';
+    document.getElementById('goalShortTarget').textContent=st.targetWeight||'--';
+    if(start&&cur&&st.targetWeight){
+      const pct=Math.max(0,Math.min(100,((start-cur.morningWeight)/(start-st.targetWeight)*100)));
+      document.getElementById('goalShortProgress').style.width=pct+'%';
+      document.getElementById('goalShortPercent').textContent=cur.morningWeight<=st.targetWeight?'🎉 已达成！':'完成度 '+pct.toFixed(0)+'%';
+    }else{
+      document.getElementById('goalShortProgress').style.width='0%';
+      document.getElementById('goalShortPercent').textContent='完成度 0%';
+    }
+    
+    // 长期目标
+    const lt=goals.longTerm||{};
+    document.getElementById('goalLongWeight').value=lt.targetWeight||'';
+    document.getElementById('goalLongDate').value=lt.targetDate||'';
+    document.getElementById('goalLongLabel').value=lt.label||'';
+    document.getElementById('goalLongStart').textContent=start||'--';
+    document.getElementById('goalLongCurrent').textContent=cur?cur.morningWeight:'--';
+    document.getElementById('goalLongTarget').textContent=lt.targetWeight||'--';
+    if(start&&cur&&lt.targetWeight){
+      const pct=Math.max(0,Math.min(100,((start-cur.morningWeight)/(start-lt.targetWeight)*100)));
+      document.getElementById('goalLongProgress').style.width=pct+'%';
+      document.getElementById('goalLongPercent').textContent=cur.morningWeight<=lt.targetWeight?'🎉 目标达成！':'完成度 '+pct.toFixed(0)+'%';
+      if(cur.morningWeight<=lt.targetWeight){
+        Badge.earnBadge('mfirst');
+        Badge.earnBadge('mfirst5');
+      }
+    }else{
+      document.getElementById('goalLongProgress').style.width='0%';
+      document.getElementById('goalLongPercent').textContent='完成度 0%';
+    }
+    
+    // 总览统计
+    const totalLost=start&&cur?(start-cur.morningWeight).toFixed(1):'--';
+    document.getElementById('totalLost').textContent=totalLost;
+    const exerciseRecords=Storage.get('exercise_records',[]);
+    const totalMinutes=exerciseRecords.reduce((sum,r)=>sum+(r.duration||0),0);
+    document.getElementById('totalMinutes').textContent=totalMinutes||'--';
+    
+    // 里程碑列表
+    const list=document.getElementById('milestoneList');
+    if(!goals.milestones||goals.milestones.length===0){list.innerHTML='<div class="empty">暂无里程碑，点击右上角添加</div>';return}
+    list.innerHTML=goals.milestones.map(m=>`<div class="milestone-item ${m.completed?'completed':''}"><div class="milestone-checkbox ${m.completed?'checked':''}" onclick="Goal.toggleMilestone('${m.id}')"></div><div class="milestone-text">${m.title}</div><button class="btn-icon" onclick="Goal.delMilestone('${m.id}')">🗑</button></div>`).join('');
+  },
+  saveShort(){
+    const target=parseFloat(document.getElementById('goalShortWeight').value);
+    const date=document.getElementById('goalShortDate').value;
+    const label=document.getElementById('goalShortLabel').value;
+    if(!target||!date){App.toast('请填写目标体重和日期');return}
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    goals.shortTerm={targetWeight:target,targetDate:date,label};
+    Storage.set('goals',goals);App.toast('短期目标已保存');this.render();
+  },
+  saveLong(){
+    const target=parseFloat(document.getElementById('goalLongWeight').value);
+    const date=document.getElementById('goalLongDate').value;
+    const label=document.getElementById('goalLongLabel').value;
+    if(!target||!date){App.toast('请填写目标体重和日期');return}
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    goals.longTerm={targetWeight:target,targetDate:date,label};
+    Storage.set('goals',goals);App.toast('长期目标已保存');this.render();
+  },
+  addMilestone(){
+    const title=prompt('请输入里程碑内容：');
+    if(!title)return;
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    goals.milestones.push({id:DateUtils.uid(),title,completed:false,completedAt:null});
+    Storage.set('goals',goals);this.render();App.toast('已添加里程碑');
+  },
+  toggleMilestone(id){
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    const m=goals.milestones.find(x=>x.id===id);
+    if(m){m.completed=!m.completed;m.completedAt=m.completed?new Date().toISOString():null;Storage.set('goals',goals);this.render()}
+  },
+  delMilestone(id){
+    const goals=Storage.get('goals',{milestones:[],shortTerm:{},longTerm:{}});
+    goals.milestones=goals.milestones.filter(m=>m.id!==id);
+    Storage.set('goals',goals);this.render();
+  }
+};
+
+/* ===== Module: Profile ===== */
+const Profile={
+  init(){this.render()},
+  render(){
+    const p=Storage.get('profile',{});
+    document.getElementById('profileNickname').value=p.nickname||'';
+    document.getElementById('profileHeight').value=p.height||'';
+    document.getElementById('profileStartWeight').value=p.startWeight||'';
+    const theme=p.theme||'light';
+    document.getElementById('themeLightBtn').style.background=theme==='light'?'var(--ballet-pink-deep)':'';
+    document.getElementById('themeLightBtn').style.color=theme==='light'?'#fff':'';
+    document.getElementById('themeDarkBtn').style.background=theme==='dark'?'var(--ballet-pink-deep)':'';
+    document.getElementById('themeDarkBtn').style.color=theme==='dark'?'#fff':'';
+  },
+  renderHeader(){
+    const p=Storage.get('profile',{});
+    const avatarEl=document.getElementById('headerAvatar');
+    if(p.avatar){avatarEl.innerHTML=`<img src="${p.avatar}">`}
+    else avatarEl.innerHTML='<span class="placeholder">🩰</span>';
+  },
+  changeAvatar(input){
+    const file=input.files[0];if(!file)return;
+    ImageUtils.compress(file,data=>{
+      const p=Storage.get('profile',{});p.avatar=data;Storage.set('profile',p);
+      this.renderHeader();
+      const preview=document.getElementById('avatarPreview');
+      preview.innerHTML=`<img src="${data}" style="width:100%;height:100%;object-fit:cover">`;
+      preview.style.display='block';
+      App.toast('头像已更新');
+    },200,0.8);
+  },
+  save(){
+    const p=Storage.get('profile',{});
+    p.nickname=document.getElementById('profileNickname').value;
+    p.height=parseFloat(document.getElementById('profileHeight').value)||p.height;
+    p.startWeight=parseFloat(document.getElementById('profileStartWeight').value)||p.startWeight;
+    if(!p.createdAt)p.createdAt=new Date().toISOString();
+    Storage.set('profile',p);this.renderHeader();App.toast('资料已保存');
+  },
+  setTheme(t){
+    const p=Storage.get('profile',{});p.theme=t;Storage.set('profile',p);
+    document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'');
+    this.render();App.toast(t==='dark'?'已切换深色模式':'已切换浅色模式');
+  },
+  exportData(){
+    const data=Storage.getAll();
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='ballet-workbench-backup-'+DateUtils.today()+'.json';
+    a.click();URL.revokeObjectURL(url);
+    App.toast('数据已导出');
+  },
+  importData(){document.getElementById('importInput').click()},
+  doImport(input){
+    const file=input.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=e=>{
+      try{
+        const data=JSON.parse(e.target.result);
+        if(confirm('导入将覆盖现有数据，确定？')){
+          Storage.clear();
+          Object.keys(data).forEach(k=>localStorage.setItem(k,JSON.stringify(data[k])));
+          App.toast('数据已导入');location.reload();
+        }
+      }catch(err){App.toast('导入失败：文件格式错误')}
+    };reader.readAsText(file);
+  },
+  clearAll(){
+    if(confirm('确定清空所有数据？此操作不可恢复！')){
+      Storage.clear();App.toast('已清空');setTimeout(()=>location.reload(),1000);
+    }
+  }
+};
+
+/* ===== Init ===== */
+document.addEventListener('DOMContentLoaded',()=>App.init());
+
+/* ===== PWA Service Worker 注册 ===== */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg=>console.log('✓ SW 注册成功',reg.scope))
+      .catch(err=>console.log('SW 注册失败:',err));
+  });
+}
+
+/* ===== PWA 安装提示（iOS 引导） ===== */
+const PWAGuide={
+  isStandalone(){return window.navigator.standalone===true||window.matchMedia('display-mode: standalone').matches},
+  isIOS(){return /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase())},
+  showOnce(){
+    if(this.isStandalone())return;
+    const key='ballet_pwa_guide_shown';
+    if(sessionStorage.getItem(key))return;
+    setTimeout(()=>{
+      const msg=this.isIOS()
+        ? '点击 Safari 底部的分享按钮 📤，选择「添加到主屏幕」，即可像 App 一样使用'
+        : '点击浏览器菜单「添加到主屏幕」或「安装应用」，即可像 App 一样使用';
+      App.toast(msg);
+      sessionStorage.setItem(key,'1');
+    },2500);
+  }
+};
+window.addEventListener('load',()=>setTimeout(()=>PWAGuide.showOnce(),1500));
+</script>
+</body>
+</html>
